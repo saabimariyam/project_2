@@ -1,54 +1,115 @@
+<?php 
+include "connect.php";
+
+$alertMessage = "";
+$redirect = "";
+
+if (isset($_POST['submit'])) {
+
+    $firstName = trim($_POST['firstName']);
+    $lastName = trim($_POST['lastName']);
+    $username = trim($_POST['username']);
+    $password = $_POST['password'];
+    $confirmPassword = $_POST['confirmPassword'];
+
+    if (!$firstName || !$lastName || !$username || !$password || !$confirmPassword) {
+        $alertMessage = "Please fill all fields.";
+    } elseif (strlen($password) < 6) {
+        $alertMessage = "Password must be at least 6 characters.";
+    } elseif ($password !== $confirmPassword) {
+        $alertMessage = "Passwords do not match.";
+    } else {
+        $sql = "SELECT * FROM users WHERE username = '$username'";
+        $result = mysqli_query($conn, $sql);
+
+        if (mysqli_num_rows($result) > 0) {
+            $alertMessage = "Account already exists!";
+        } else {
+            $insert = "INSERT INTO users(firstName, lastName, username, password)
+                       VALUES('$firstName','$lastName','$username','$password')";
+            mysqli_query($conn, $insert);
+
+            $alertMessage = "Registration successful!";
+            $redirect = "loginPage.php";
+        }
+    }
+
+    echo "<script>
+            alert('$alertMessage');
+            " . ($redirect ? "window.location.href='$redirect';" : "") . "
+          </script>";
+}
+?>
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RegisterPage</title>
-    <link href="registerPage.css" rel="stylesheet">
+<title>Register</title>
+<link rel="stylesheet" href="register_page.css">
 </head>
 <body>
-    <div class="registerPage">
-        <span class="headLine">Registration Page</span>
 
-    <form class="container" id="RegisterPage">
+<div class="registerPage">
+    <h2 class="headLine">Registration Page</h2>
+
+    <form class="container" id="RegisterPage" method="POST">
 
         <label>First Name</label>
-        <input type="text" id="firstName">
-        <br><br>
+        <input type="text" name="firstName">
 
         <label>Last Name</label>
-        <input type="text" id="lastName">
-        <br><br>
+        <input type="text" name="lastName">
 
-        <label>User Name</label>
-        <input type="text" id="username" >
-        <br><br>
+        <label>Username</label>
+        <input type="text" name="username">
 
         <label>Password</label>
-        <input type="password" id="password">
-        <br><br>
+        <input type="password" name="password">
 
-        <label>Confrim Password</label>
-        <input type="password" id="confirmPassword">
-        <br>
+        <label>Confirm Password</label>
+        <input type="password" name="confirmPassword">
 
-        <p id="error" class="error"></p>
-        <input type="submit" value="Submit" class="submit">
+        <!-- ERROR MESSAGE -->
+        <p id="error" class="error-message"></p>
+
+        <input type="submit" name="submit" value="Submit" class="submit">
     </form>
 
-    <span class="textLine1">Already have an account?</span>
-    <a href="loginPage.php" class="singup" id="RegisterPage">SingUp</a>
-
-    <p class="content">
-        <span class="or">Or</span>
-        <br>
-        <button class="google"><a href="https://www.google.com/">Continue with Google</a></button>
-        <br>
-        <button class="facebook"><a href="https://www.facebook.com/">Continue with Facebook</a></button>
+    <p class="textLine1">Already have an account?
+        <a href="loginPage.php" class="singup">Sign In</a>
     </p>
-    </div>
+</div>
 
-    <script src="script.js"></script>
+<script>
+// Client-side validation
+document.getElementById("RegisterPage").addEventListener("submit", function(e) {
+
+    let f = document.getElementsByName("firstName")[0].value.trim();
+    let l = document.getElementsByName("lastName")[0].value.trim();
+    let u = document.getElementsByName("username")[0].value.trim();
+    let p = document.getElementsByName("password")[0].value;
+    let cp = document.getElementsByName("confirmPassword")[0].value;
+
+    let error = document.getElementById("error");
+    error.textContent = "";
+
+    if (!f || !l || !u || !p || !cp) {
+        e.preventDefault();
+        error.textContent = "Please fill all fields.";
+        return;
+    }
+    if (p.length < 6) {
+        e.preventDefault();
+        error.textContent = "Password must be at least 6 characters.";
+        return;
+    }
+    if (p !== cp) {
+        e.preventDefault();
+        error.textContent = "Passwords do not match.";
+        return;
+    }
+});
+</script>
 
 </body>
 </html>

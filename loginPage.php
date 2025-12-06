@@ -1,35 +1,68 @@
+<?php 
+include "connect.php";
+
+$loginMessage = "";
+$success = false;
+
+if (isset($_POST['submit'])) {
+    $username = trim($_POST['username']);
+    $password = $_POST['password'];
+
+    $sql = "SELECT * FROM users WHERE username='$username'";
+    $res = mysqli_query($conn, $sql);
+
+    if (mysqli_num_rows($res) === 0) {
+        $loginMessage = "User not found.";
+    } else {
+        $data = mysqli_fetch_assoc($res);
+        if ($data['password'] != $password) {
+            $loginMessage = "Incorrect password.";
+        } else {
+            $success = true;
+            $loginMessage = "Login Successful!";
+        }
+    }
+}
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>loginPage</title>
-    <link href="loginPage.css" rel="stylesheet">
+<title>Login</title>
+<link rel="stylesheet" href="login_page.css">
 </head>
 <body>
-    <div class="loginPage">
 
-    <form class="container" id="LoginPage">
+<div class="loginPage">
 
-    <label>User Name</label>
-    <input type="text" id="loginUsername" required>
-    <br><br>
+<form method="POST" class="container">
+
+    <label>Username</label>
+    <input type="text" name="username">
 
     <label>Password</label>
-    <input type="password" id="loginPassword" required>
-    <br>
+    <input type="password" name="password">
 
-    <p id="loginError" class="error"></p>
-    <input type="submit" value="LogIn" class="login">
-    <br>
+     <?php if($loginMessage && !$success): ?>
+        <p class="error-message"><?php echo $loginMessage; ?></p>
+    <?php endif; ?>
+
+    <input type="submit" value="Login" name="submit" class="login" style="margin-top: 16px;">
+
     
-    <a href="#" class="textLine1">Forgetten Password?</a>
-    </form>
+</form>
 
-    <span class="textLine2">Don't have account yet?</span>
-    <a href="registerPage.php" class="singin" id="loginPage">SingIn</a>
-    </div>
+<p class="textLine2">Don't have an account?
+    <a href="registerPage.php" class="singin">Sign Up</a>
+</p>
 
-    <script src="script.js"></script>
+</div>
+
+<?php if($success): ?>
+<script>
+    alert("<?php echo $loginMessage; ?>");
+    window.location.href='homePage.php';
+</script>
+<?php endif; ?>
+
 </body>
 </html>
